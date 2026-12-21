@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>My Study Planner</title>
+</head>
+<body>
+    <h1>My Study Planner</h1>
+    <h2>Welcome to My Dashboard!</h2>
+    <p>Plan your study and achieve your goals.</p>
+</body>
+</html>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Student Study Planner</title>
+
+<style>
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    background: #f1f4f9;
+    color: #243047;
+}
+
+header {
+    background: #253b80;
+    color: white;
+    padding: 25px;
+    text-align: center;
+}
+
+.container {
+    max-width: 900px;
+    margin: 30px auto;
+    padding: 20px;
+}
+
+.card {
+    background: white;
+    padding: 22px;
+    margin-bottom: 20px;
+    border-radius: 12px;
+    box-shadow: 0 3px 12px #00000010;
+}
+
+h2 {
+    color: #253b80;
+}
+
+input {
+    padding: 12px;
+    border: 1px solid #ccc;
+    border-radius: 6px;
+    width: 70%;
+}
+
+button {
+    padding: 12px 18px;
+    background: #253b80;
+    color: white;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+}
+
+button:hover {
+    background: #4059b5;
+}
+
+li {
+    padding: 10px;
+    margin: 7px 0;
+    background: #eef2ff;
+    border-radius: 6px;
+}
+
+.done {
+    text-decoration: line-through;
+    opacity: 0.6;
+}
+
+footer {
+    text-align: center;
+    padding: 20px;
+    color: #777;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <h1>📚 Student Study Planner</h1>
+    <p>Plan Better. Study Smarter.</p>
+</header>
+
+<div class="container">
+
+    <div class="card">
+        <h2>Welcome to Your Dashboard!</h2>
+        <p>Organize your studies and achieve your goals.</p>
+        <h3 id="today"></h3>
+    </div>
+
+    <div class="card">
+        <h2>📝 My Study Tasks</h2>
+
+        <input type="text" id="taskInput"
+        placeholder="Enter your study task">
+
+        <button onclick="addTask()">Add Task</button>
+
+        <ul id="taskList"></ul>
+    </div>
+
+    <div class="card">
+        <h2>🎯 Daily Goal</h2>
+        <p>Complete your tasks one by one!</p>
+        <p id="progress">Completed: 0 / 0</p>
+    </div>
+
+</div>
+
+<footer>
+    Student Study Planner | Made by Me ❤️
+</footer>
+
+<script>
+
+let tasks = JSON.parse(localStorage.getItem("studyTasks")) || [];
+
+function saveTasks() {
+    localStorage.setItem("studyTasks", JSON.stringify(tasks));
+}
+
+function renderTasks() {
+    let list = document.getElementById("taskList");
+    list.innerHTML = "";
+
+    tasks.forEach((task, index) => {
+        let li = document.createElement("li");
+
+        li.textContent = task.text;
+
+        if (task.completed) {
+            li.classList.add("done");
+        }
+
+        li.onclick = function() {
+            tasks[index].completed = !tasks[index].completed;
+            saveTasks();
+            renderTasks();
+        };
+
+        list.appendChild(li);
+    });
+
+    updateProgress();
+}
+
+function addTask() {
+    let input = document.getElementById("taskInput");
+    let text = input.value.trim();
+
+    if (text === "") {
+        alert("Please enter a task!");
+        return;
+    }
+
+    tasks.push({
+        text: text,
+        completed: false
+    });
+
+    saveTasks();
+    input.value = "";
+    renderTasks();
+}
+
+function updateProgress() {
+    let completed = tasks.filter(task => task.completed).length;
+
+    document.getElementById("progress").textContent =
+        "Completed: " + completed + " / " + tasks.length;
+}
+
+renderTasks();
+
+</script>
+
+</body>
+</html>
