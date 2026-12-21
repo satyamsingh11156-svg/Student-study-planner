@@ -90,6 +90,27 @@ footer {
     padding: 20px;
     color: #777;
 }
+/* तुम्हारा पहले से मौजूद CSS */
+
+/* यहाँ नया CSS paste करना है */
+
+#taskList li {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    margin: 10px 0;
+}
+
+#taskList button {
+    display: inline-block;
+    background: #e53935;
+    color: white;
+    border: none;
+    padding: 8px 12px;
+    border-radius: 6px;
+    cursor: pointer;
+}
 </style>
 </head>
 
@@ -117,6 +138,17 @@ footer {
         <button onclick="addTask()">Add Task</button>
 
         <ul id="taskList"></ul>
+        <h2>My Study Timetable</h2>
+
+<div class="timetable">
+    <input type="text" id="subjectInput" placeholder="Enter Subject">
+
+    <input type="time" id="timeInput">
+
+    <button onclick="addSchedule()">Add Schedule</button>
+
+    <ul id="scheduleList"></ul>
+</div>
     </div>
 
     <div class="card">
@@ -140,28 +172,42 @@ function saveTasks() {
 }
 
 function renderTasks() {
+   function renderTasks() {
     let list = document.getElementById("taskList");
     list.innerHTML = "";
 
     tasks.forEach((task, index) => {
         let li = document.createElement("li");
 
-        li.textContent = task.text;
+        let taskText = document.createElement("span");
+        taskText.textContent = task.text;
 
         if (task.completed) {
-            li.classList.add("done");
+            taskText.classList.add("done");
         }
 
-        li.onclick = function() {
+        taskText.onclick = function() {
             tasks[index].completed = !tasks[index].completed;
             saveTasks();
             renderTasks();
         };
 
+        let deleteButton = document.createElement("button");
+        deleteButton.textContent = "Delete";
+
+        deleteButton.onclick = function() {
+            tasks.splice(index, 1);
+            saveTasks();
+            renderTasks();
+        };
+
+        li.appendChild(taskText);
+        li.appendChild(deleteButton);
         list.appendChild(li);
     });
 
     updateProgress();
+}
 }
 
 function addTask() {
@@ -180,6 +226,38 @@ function addTask() {
 
     saveTasks();
     input.value = "";
+    let schedule = JSON.parse(localStorage.getItem("studySchedule")) || [];
+
+function addSchedule() {
+    let subject = document.getElementById("subjectInput").value.trim();
+    let time = document.getElementById("timeInput").value;
+
+    if (subject === "" || time === "") {
+        alert("Please enter subject and time!");
+        return;
+    }
+
+    schedule.push({ subject: subject, time: time });
+    localStorage.setItem("studySchedule", JSON.stringify(schedule));
+
+    document.getElementById("subjectInput").value = "";
+    document.getElementById("timeInput").value = "";
+
+    showSchedule();
+}
+
+function showSchedule() {
+    let list = document.getElementById("scheduleList");
+    list.innerHTML = "";
+
+    schedule.forEach(item => {
+        let li = document.createElement("li");
+        li.textContent = item.time + " - " + item.subject;
+        list.appendChild(li);
+    });
+}
+
+showSchedule();
     renderTasks();
 }
 
